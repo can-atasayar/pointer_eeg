@@ -1,2 +1,4 @@
 /pywiiuse/.idea
+/pywiiuse/build/
+/pywiiuse/wiiuse.egg-info/
 /.venv
