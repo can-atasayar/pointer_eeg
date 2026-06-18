@@ -359,7 +359,13 @@ def init(nwiimotes):
     '''Initialize the module'''
     # find the dll
     if os.name == 'nt':
-        dll = ctypes.cdll.wiiuse
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        dll_path = os.path.join(project_root, 'wiiuse.dll')
+        if os.path.exists(dll_path):
+            os.add_dll_directory(project_root)
+            dll = ctypes.CDLL(dll_path)
+        else:
+            dll = ctypes.cdll.wiiuse
     elif sys.platform == 'darwin':
         dll = ctypes.cdll.LoadLibrary('libwiiuse.dylib')
     else:
