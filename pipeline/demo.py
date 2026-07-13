@@ -42,7 +42,7 @@ import serial
 from matplotlib import pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from filter.mahony import MahonyFilter
+from filter_6dof.mahony import MahonyFilter
 
 SERIAL_PORT = "/dev/ttyUSB0"
 BAUD_RATE = 115200
