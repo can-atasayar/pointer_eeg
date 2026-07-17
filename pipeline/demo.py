@@ -191,9 +191,10 @@ class SerialReader(threading.Thread):
 
 def vec_to_az_el(vec):
     """(x,y,z) unit vector -> (azimuth, elevation) degrees, participant-relative:
-    azimuth 0 = away from you (+Y), 90 = right (+X); elevation 90 = straight up."""
+    azimuth in [0, 360), 0 = away from you (+Y), 90 = right (+X), 270 = left
+    (-X); elevation 90 = straight up."""
     x, y, z = vec
-    az = math.degrees(math.atan2(x, y))
+    az = math.degrees(math.atan2(x, y)) % 360
     el = math.degrees(math.asin(max(-1.0, min(1.0, z))))
     return az, el
 
@@ -249,7 +250,7 @@ class DemoUI:
         self.ax_polar.set_theta_direction(-1)  # clockwise, so "right" lands on the right
         self.ax_polar.set_thetagrids(
             [0, 90, 180, 270],
-            ["away (0°az)", "right (90°az)", "YOU (±180°az)", "left (-90°az)"])
+            ["away (0°az)", "right (90°az)", "YOU (180°az)", "left (270°az)"])
 
         self.ax_polar.set_rlim(0, 180)
         # r = colatitude = 90 - elevation; label ticks with elevation, not r
