@@ -57,17 +57,14 @@ class MahonyFilter(FilterBase):
         return self._roll_pitch()
 
     def _roll_pitch(self) -> tuple:
-        """(roll, pitch) in degrees, decoded from the quaternion -- same
-        convention as KalmanFilter/ComplementaryFilter, for interface
-        compatibility. Yaw isn't part of that contract, so it's only
-        available via pointing_vector()."""
+      
         q0, q1, q2, q3 = self.q
         roll = math.degrees(math.atan2(2 * (q0 * q1 + q2 * q3), 1 - 2 * (q1 * q1 + q2 * q2)))
         pitch = math.degrees(math.asin(max(-1.0, min(1.0, 2 * (q0 * q2 - q3 * q1)))))
         return roll, pitch
 
     def pointing_vector(self) -> tuple:
-        """World-frame unit vector the sensor's local +Z axis currently points along."""
+        
         q0, q1, q2, q3 = self.q
         x = 2 * (q1 * q3 + q0 * q2)
         y = 2 * (q2 * q3 - q0 * q1)
