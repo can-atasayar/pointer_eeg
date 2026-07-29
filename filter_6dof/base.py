@@ -4,14 +4,26 @@ from abc import ABC, abstractmethod
 class FilterBase(ABC):
 
     @abstractmethod
+    def __init__(self, two_kp: float, two_ki: float):
+        raise NotImplementedError
+
+    def reset(self) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
     def update(self, accel: tuple, gyro: tuple, dt: float) -> tuple:
-        """
-        accel : (ax, ay, az) in g
-        gyro  : (gx, gy, gz) in deg/s
-        dt    : time step in seconds
-        returns: (roll, pitch) in degrees
-        """
+        raise NotImplementedError
 
     @abstractmethod
     def reset(self) -> None:
-        """Reset filter state to initial conditions."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def _roll_pitch(self) -> tuple:
+        raise NotImplementedError
+
+    @abstractmethod
+    def pointing_vector(self) -> tuple:
+        raise NotImplementedError
+
+    
