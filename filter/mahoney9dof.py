@@ -16,11 +16,30 @@ class Mahony9DOFFilter(FilterBase):
         self.ki = ki
         self.kp_z = kp_z      # separate yaw gains: the magnetometer is noisier
         self.ki_z = ki_z
+        # heading reference (radians, same convention as the demo's azimuth:
+        # atan2(x, y), clockwise from +Y). Kept outside reset() so resetting
+        # the orientation doesn't lose the participant's "forward".
+        self._heading_ref = 0.0
         self.reset()
 
     def reset(self) -> None:
         self.q = [1.0, 0.0, 0.0, 0.0]  # w, x, y, z — identity orientation
         self._integral_fb = [0.0, 0.0, 0.0]
+
+    def tare_heading(self) -> float:
+        """Take the current heading as 'forward' (azimuth 0).
+
+        Call while the device is held in its neutral pose with the participant
+        facing forward, after the filter has had time to converge. Uses the
+        body +Y axis flattened onto the horizontal plane (not the pointing
+        vector, which is vertical at rest and has no meaningful azimuth).
+        Returns the stored reference in degrees, for logging.
+        """
+        q0, q1, q2, q3 = self.q
+        fx = 2 * (q1 * q2 - q0 * q3)
+        fy = 1 - 2 * (q1 * q1 + q3 * q3)
+        self._heading_ref = math.atan2(fx, fy)
+        return math.degrees(self._heading_ref)
 
     def update(self, accel: tuple, gyro: tuple, mag: tuple, dt: float) -> tuple:
         ax, ay, az = accel
@@ -103,4 +122,8 @@ class Mahony9DOFFilter(FilterBase):
         x = 2 * (q1 * q3 + q0 * q2)
         y = 2 * (q2 * q3 - q0 * q1)
         z = q0 * q0 - q1 * q1 - q2 * q2 + q3 * q3
-        return (x, y, z)
+
+        # rotate about the vertical so azimuth is relative to the tared heading:
+        # azimuth a -> a - ref (elevation unchanged)
+        c, s = math.cos(self._heading_ref), math.sin(self._heading_ref)
+        return (x * c - y * s, x * s + y * c, z)
